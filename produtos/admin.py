@@ -96,6 +96,7 @@ class ProdutoAdmin(admin.ModelAdmin):
         "titulo",
         "marca",
         "categoria",
+        "preco",
         "situacao_admin",
         "publicado",
         "destaque",
@@ -111,7 +112,7 @@ class ProdutoAdmin(admin.ModelAdmin):
 
     fieldsets = (
         ("Identificação", {"fields": ("titulo", "slug", "codigo", "marca", "categoria")}),
-        ("Descrição", {"fields": ("descricao",)}),
+        ("Preço e descrição", {"fields": ("preco", "descricao")}),
         ("Publicação", {"fields": ("publicado", "destaque")}),
         ("Estoque", {"fields": ("quantidade_atual", "estoque_minimo", "situacao_admin", "ultima_movimentacao", "links_estoque", "estoque_inicial")}),
     )
