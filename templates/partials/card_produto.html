@@ -16,6 +16,9 @@
     </div>
     <h3 class="produto-card__titulo">{{ produto.titulo }}</h3>
     {% if produto.marca %}<p class="produto-card__marca">{{ produto.marca }}</p>{% endif %}
+    <p class="produto-card__preco">
+      {% if produto.preco_formatado %}{{ produto.preco_formatado }}{% else %}<span class="text-muted">Preço sob consulta</span>{% endif %}
+    </p>
     <p class="mt-auto mb-2">
       <span class="status status--{{ produto.situacao_estoque|lower }}">{{ produto.situacao_publica }}</span>
     </p>

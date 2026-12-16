@@ -1,0 +1,42 @@
+# Ambiente de desenvolvimento com Docker: aplicação + PostgreSQL.
+# Uso: docker compose up --build
+# Depois, em outro terminal: docker compose exec web python manage.py createsuperuser
+# Dados de demonstração: docker compose exec web python manage.py seed_demo
+#
+# Os valores abaixo são somente para desenvolvimento local. Nunca use em produção.
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: mup
+      POSTGRES_USER: mup
+      POSTGRES_PASSWORD: mup_dev_password
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mup -d mup"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build: .
+    command: python manage.py runserver 0.0.0.0:8000
+    environment:
+      DEBUG: "1"
+      SECRET_KEY: dev-only-troque-em-producao
+      DATABASE_URL: postgres://mup:mup_dev_password@db:5432/mup
+      ALLOWED_HOSTS: localhost,127.0.0.1
+      SITE_URL: http://localhost:8000
+    ports:
+      - "8000:8000"
+    volumes:
+      - media_dev:/app/media
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  media_dev:

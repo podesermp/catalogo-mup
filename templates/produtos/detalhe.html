@@ -39,6 +39,9 @@
         {% if produto.destaque %}<span class="tag tag--destaque">Destaque</span>{% endif %}
       </div>
       <h1 class="detalhe-titulo">{{ produto.titulo }}</h1>
+      <p class="detalhe-preco mb-2">
+        {% if produto.preco_formatado %}{{ produto.preco_formatado }}{% else %}<span class="text-muted fs-6">Preço sob consulta</span>{% endif %}
+      </p>
       <p class="mb-0">
         <span class="status status--{{ produto.situacao_estoque|lower }}">{{ situacao_publica }}</span>
       </p>
