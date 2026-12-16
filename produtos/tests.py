@@ -151,3 +151,59 @@ class SegurancaAdminTest(TestCase):
         self.client.force_login(usuario)
         resposta = self.client.get(reverse("admin:produtos_produto_changelist"))
         self.assertNotEqual(resposta.status_code, 200)
+
+
+class PrecoTest(ProdutoBaseTest):
+    def test_formatacao_padrao_brasileiro(self):
+        from decimal import Decimal
+
+        from .formatacao import formatar_preco
+
+        self.assertEqual(formatar_preco(Decimal("2890")), "R$ 2.890,00")
+        self.assertEqual(formatar_preco(Decimal("649.9")), "R$ 649,90")
+        self.assertEqual(formatar_preco(Decimal("1234567.5")), "R$ 1.234.567,50")
+        self.assertEqual(formatar_preco(Decimal("0")), "R$ 0,00")
+        self.assertIsNone(formatar_preco(None))
+
+    def test_detalhe_exibe_preco(self):
+        from decimal import Decimal
+
+        produto = self.criar("Luminária Arco", preco=Decimal("649.90"))
+        resposta = self.client.get(reverse("produtos:detalhe", kwargs={"slug": produto.slug}))
+        self.assertContains(resposta, "R$ 649,90")
+
+    def test_card_exibe_preco(self):
+        from decimal import Decimal
+
+        self.criar("Mesa Redonda", preco=Decimal("1490"))
+        resposta = self.client.get(reverse("produtos:lista"))
+        self.assertContains(resposta, "R$ 1.490,00")
+
+    def test_sem_preco_exibe_sob_consulta(self):
+        produto = self.criar("Vaso Sem Preço")
+        resposta = self.client.get(reverse("produtos:detalhe", kwargs={"slug": produto.slug}))
+        self.assertContains(resposta, "Preço sob consulta")
+
+    def test_ordenacao_por_preco_coloca_sem_preco_no_fim(self):
+        from decimal import Decimal
+
+        self.criar("Caro", preco=Decimal("900"))
+        self.criar("Barato", preco=Decimal("50"))
+        self.criar("Sem Preço")
+        url = reverse("produtos:lista")
+
+        menor = [p.titulo for p in self.client.get(url, {"ordem": "menor_preco"}).context["pagina"].object_list]
+        self.assertLess(menor.index("Barato"), menor.index("Caro"))
+        self.assertEqual(menor[-1], "Sem Preço")
+
+        maior = [p.titulo for p in self.client.get(url, {"ordem": "maior_preco"}).context["pagina"].object_list]
+        self.assertLess(maior.index("Caro"), maior.index("Barato"))
+        self.assertEqual(maior[-1], "Sem Preço")
+
+    def test_preco_negativo_rejeitado(self):
+        from decimal import Decimal
+
+        produto = self.criar("Item")
+        produto.preco = Decimal("-1")
+        with self.assertRaises(ValidationError):
+            produto.full_clean()

@@ -4,6 +4,7 @@ Uso: python manage.py seed_demo
 Não execute em produção.
 """
 import io
+from decimal import Decimal
 
 from django.contrib.auth import get_user_model
 from django.core.files.base import ContentFile
@@ -26,6 +27,15 @@ PRODUTOS = [
     ("Manta de Linho Cru", "Têxteis", "Trama", "MUP-005", False, 20, 5, (220, 210, 190)),
     ("Almofada Bordada", "Têxteis", "Trama", "MUP-006", False, 0, 3, (180, 120, 130)),
 ]
+
+PRECOS = {
+    "MUP-001": Decimal("2890.00"),
+    "MUP-002": Decimal("1490.00"),
+    "MUP-003": Decimal("649.90"),
+    "MUP-004": Decimal("279.00"),
+    "MUP-005": Decimal("389.00"),
+    "MUP-006": Decimal("129.00"),
+}
 
 
 def gerar_imagem(cor, rotulo, tamanho=(800, 1000)):
@@ -55,6 +65,7 @@ class Command(BaseCommand):
                 continue
             produto = Produto.objects.create(
                 titulo=titulo,
+                preco=PRECOS[codigo],
                 descricao=f"{titulo} da linha {marca}.\n\nAcabamento cuidadoso e materiais selecionados para uso diário.",
                 categoria=categorias[cat],
                 marca=marca,
