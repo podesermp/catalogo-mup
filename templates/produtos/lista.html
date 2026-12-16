@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Catálogo — MUP{% endblock %}
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between gap-2 mb-3">
+  <div>
+    <h1 class="page-title">Catálogo</h1>
+    <p class="text-muted mb-0">
+      {{ pagina.paginator.count }} produto{{ pagina.paginator.count|pluralize }}
+      {% if termo %}para “{{ termo }}”{% endif %}
+      {% if categoria_atual %}em {{ categoria_atual.nome }}{% endif %}
+    </p>
+  </div>
+  <form method="get" class="filtros" action="{% url 'produtos:lista' %}">
+    <input class="form-control" type="search" name="q" value="{{ termo }}" placeholder="Título, marca, código" aria-label="Pesquisar">
+    <select class="form-select" name="categoria" aria-label="Categoria">
+      <option value="">Todas as categorias</option>
+      {% for categoria in categorias %}
+        <option value="{{ categoria.slug }}" {% if categoria_atual.slug == categoria.slug %}selected{% endif %}>{{ categoria.nome }}</option>
+      {% endfor %}
+    </select>
+    <select class="form-select" name="ordem" aria-label="Ordenar">
+      {% for valor, rotulo in ordenacoes %}
+        <option value="{{ valor }}" {% if ordem == valor %}selected{% endif %}>{{ rotulo }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn btn-dark" type="submit">Filtrar</button>
+  </form>
+</div>
+
+{% if pagina.object_list %}
+<div class="row row-cols-2 row-cols-lg-3 row-cols-xl-4 g-3 g-md-4">
+  {% for produto in pagina.object_list %}
+    <div class="col">{% include "partials/card_produto.html" %}</div>
+  {% endfor %}
+</div>
+
+{% if pagina.has_other_pages %}
+<nav class="mt-4" aria-label="Paginação">
+  <ul class="pagination justify-content-center flex-wrap">
+    {% if pagina.has_previous %}
+      <li class="page-item"><a class="page-link" href="?pagina={{ pagina.previous_page_number }}&q={{ termo|urlencode }}&categoria={{ categoria_atual.slug|default:''|urlencode }}&ordem={{ ordem }}">Anterior</a></li>
+    {% endif %}
+    <li class="page-item disabled"><span class="page-link">{{ pagina.number }} / {{ pagina.paginator.num_pages }}</span></li>
+    {% if pagina.has_next %}
+      <li class="page-item"><a class="page-link" href="?pagina={{ pagina.next_page_number }}&q={{ termo|urlencode }}&categoria={{ categoria_atual.slug|default:''|urlencode }}&ordem={{ ordem }}">Próxima</a></li>
+    {% endif %}
+  </ul>
+</nav>
+{% endif %}
+{% else %}
+  <div class="vazio">
+    <p>Nenhum produto encontrado com esses critérios.</p>
+    <a class="btn btn-outline-dark" href="{% url 'produtos:lista' %}">Limpar filtros</a>
+  </div>
+{% endif %}
+{% endblock %}

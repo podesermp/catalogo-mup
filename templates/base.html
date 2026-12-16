@@ -1,0 +1,57 @@
+{% load static %}<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}MUP Catálogo{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}{{ meta_description|default:'Catálogo de produtos MUP.' }}{% endblock %}">
+  <meta property="og:site_name" content="MUP Catálogo">
+  <meta property="og:title" content="{% block og_title %}MUP Catálogo{% endblock %}">
+  <meta property="og:description" content="{% block og_description %}{{ meta_description|default:'Catálogo de produtos MUP.' }}{% endblock %}">
+  <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+  <meta property="og:url" content="{{ request.build_absolute_uri }}">
+  {% if imagem_compartilhamento %}<meta property="og:image" content="{{ imagem_compartilhamento }}">{% endif %}
+  <link rel="canonical" href="{{ request.build_absolute_uri }}">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="{% static 'css/app.css' %}" rel="stylesheet">
+</head>
+<body class="d-flex flex-column min-vh-100">
+  <header class="site-header sticky-top">
+    <nav class="navbar navbar-expand-md container-xxl">
+      <a class="navbar-brand brand" href="{% url 'produtos:home' %}">MUP<span>Catálogo</span></a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu-principal" aria-controls="menu-principal" aria-expanded="false" aria-label="Abrir menu">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="menu-principal">
+        <ul class="navbar-nav me-auto">
+          <li class="nav-item"><a class="nav-link" href="{% url 'produtos:home' %}">Início</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'produtos:lista' %}">Catálogo</a></li>
+        </ul>
+        <form class="d-flex search-form" role="search" action="{% url 'produtos:lista' %}" method="get">
+          <input class="form-control" type="search" name="q" value="{{ termo|default:'' }}" placeholder="Buscar produtos" aria-label="Buscar produtos">
+        </form>
+      </div>
+    </nav>
+  </header>
+
+  <main class="flex-grow-1 container-xxl py-3 py-md-4">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer mt-auto">
+    <div class="container-xxl py-4 small">
+      <div class="row g-3 align-items-center">
+        <div class="col-12 col-md-6">
+          <strong>MUP Catálogo</strong><br>
+          Apresentação institucional dos produtos disponíveis.
+        </div>
+        <div class="col-12 col-md-6 text-md-end">
+          <a href="{% url 'produtos:lista' %}">Catálogo completo</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="{% static 'js/app.js' %}" defer></script>
+</body>
+</html>

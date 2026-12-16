@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}{{ produto.titulo }} — MUP{% endblock %}
+{% block og_title %}{{ produto.titulo }}{% endblock %}
+{% block og_type %}product{% endblock %}
+{% block content %}
+<nav aria-label="Trilha" class="small mb-3">
+  <a href="{% url 'produtos:lista' %}">Catálogo</a>
+  {% if produto.categoria %} / <a href="{% url 'produtos:lista' %}?categoria={{ produto.categoria.slug }}">{{ produto.categoria.nome }}</a>{% endif %}
+</nav>
+
+<div class="row g-4 produto-detalhe">
+  <div class="col-12 col-lg-7">
+    <div class="galeria" data-galeria>
+      {% if imagens %}
+        <div class="galeria__principal">
+          <img id="galeria-imagem" src="{{ imagens.0.arquivo.url }}" alt="{{ imagens.0.alt }}" data-galeria-principal>
+        </div>
+        {% if imagens|length > 1 %}
+        <div class="galeria__miniaturas" role="list">
+          {% for imagem in imagens %}
+            <button type="button" class="galeria__miniatura{% if forloop.first %} is-ativa{% endif %}"
+                    data-src="{{ imagem.arquivo.url }}" data-alt="{{ imagem.alt }}"
+                    aria-label="Ver imagem {{ forloop.counter }} de {{ imagens|length }}"
+                    {% if forloop.first %}aria-current="true"{% endif %}>
+              <img src="{{ imagem.arquivo.url }}" alt="" loading="lazy">
+            </button>
+          {% endfor %}
+        </div>
+        {% endif %}
+      {% else %}
+        <div class="galeria__principal galeria__principal--vazia"><span>Sem fotografias</span></div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-5">
+    <div class="detalhe-bloco">
+      <div class="produto-card__meta mb-2">
+        {% if produto.destaque %}<span class="tag tag--destaque">Destaque</span>{% endif %}
+      </div>
+      <h1 class="detalhe-titulo">{{ produto.titulo }}</h1>
+      <p class="mb-0">
+        <span class="status status--{{ produto.situacao_estoque|lower }}">{{ situacao_publica }}</span>
+      </p>
+    </div>
+
+    <dl class="detalhe-bloco detalhe-ficha">
+      {% if produto.marca %}<div><dt>Marca</dt><dd>{{ produto.marca }}</dd></div>{% endif %}
+      {% if produto.categoria %}<div><dt>Categoria</dt><dd>{{ produto.categoria.nome }}</dd></div>{% endif %}
+      {% if produto.codigo %}<div><dt>Código</dt><dd>{{ produto.codigo }}</dd></div>{% endif %}
+    </dl>
+
+    {% if produto.descricao %}
+    <div class="detalhe-bloco">
+      <h2 class="h6 text-uppercase text-muted">Descrição</h2>
+      {# linebreaks escapa o HTML fornecido e preserva parágrafos #}
+      <div class="descricao">{{ produto.descricao|linebreaks }}</div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<p class="mt-4"><a href="{% url 'produtos:lista' %}" class="btn btn-outline-dark">← Voltar ao catálogo</a></p>
+{% endblock %}

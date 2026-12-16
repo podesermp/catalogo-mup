@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Página não encontrada — MUP{% endblock %}
+{% block content %}
+<div class="vazio">
+  <h1 class="page-title">Página não encontrada</h1>
+  <p>O endereço pode estar incorreto ou o produto não está mais disponível no catálogo.</p>
+  <a class="btn btn-dark" href="{% url 'produtos:home' %}">Voltar ao início</a>
+</div>
+{% endblock %}

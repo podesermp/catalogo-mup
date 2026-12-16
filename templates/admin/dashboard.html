@@ -1,0 +1,42 @@
+{% extends "admin/index.html" %}
+{% load i18n admin_urls %}
+
+{% block content %}
+<style>
+  .mup-kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 24px; }
+  @media (min-width: 900px) { .mup-kpis { grid-template-columns: repeat(4, 1fr); } }
+  .mup-kpi { background: var(--body-bg, #fff); border: 1px solid var(--hairline-color, #e5e5e5); border-radius: 12px; padding: 14px 16px; }
+  .mup-kpi strong { display: block; font-size: 1.75rem; line-height: 1.1; }
+  .mup-kpi span { font-size: .85rem; opacity: .75; }
+  .mup-kpi--ok strong { color: #1b7f4b; }
+  .mup-kpi--warn strong { color: #b26a00; }
+  .mup-kpi--off strong { color: #a4262c; }
+  .mup-atalhos { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 24px; }
+  @media (min-width: 600px) { .mup-atalhos { grid-template-columns: repeat(3, 1fr); } }
+  .mup-atalhos a { display: block; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--hairline-color, #e5e5e5); text-decoration: none; min-height: 48px; }
+  .mup-atalhos a:hover { border-color: currentColor; }
+</style>
+
+<h2 style="margin:0 0 12px;">Resumo do catálogo</h2>
+<div class="mup-kpis">
+  <div class="mup-kpi"><strong>{{ indicadores.total }}</strong><span>Produtos cadastrados</span></div>
+  <div class="mup-kpi"><strong>{{ indicadores.publicados }}</strong><span>Publicados</span></div>
+  <div class="mup-kpi"><strong>{{ indicadores.nao_publicados }}</strong><span>Não publicados</span></div>
+  <div class="mup-kpi"><strong>{{ indicadores.categorias }}</strong><span>Categorias</span></div>
+  <div class="mup-kpi mup-kpi--ok"><strong>{{ indicadores.disponiveis }}</strong><span>Disponíveis</span></div>
+  <div class="mup-kpi mup-kpi--warn"><strong>{{ indicadores.estoque_baixo }}</strong><span>Estoque baixo</span></div>
+  <div class="mup-kpi mup-kpi--off"><strong>{{ indicadores.sem_estoque }}</strong><span>Sem estoque</span></div>
+</div>
+
+<h2 style="margin:0 0 12px;">Atalhos</h2>
+<div class="mup-atalhos">
+  <a href="{% url 'admin:produtos_produto_add' %}">+ Cadastrar produto</a>
+  <a href="{% url 'admin:produtos_produto_changelist' %}">Consultar produtos</a>
+  <a href="{% url 'admin:produtos_produto_changelist' %}?situacao=ESTOQUE_BAIXO">Produtos com estoque baixo</a>
+  <a href="{% url 'admin:estoque_movimentacaoestoque_add' %}?tipo=ENTRADA">+ Registrar entrada</a>
+  <a href="{% url 'admin:estoque_movimentacaoestoque_add' %}?tipo=SAIDA">+ Registrar saída</a>
+  <a href="{% url 'admin:estoque_movimentacaoestoque_changelist' %}">Consultar movimentações</a>
+</div>
+
+{{ block.super }}
+{% endblock %}

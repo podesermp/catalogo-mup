@@ -1,0 +1,24 @@
+{% load static %}
+<article class="card produto-card h-100">
+  <a class="produto-card__imagem" href="{{ produto.get_absolute_url }}" aria-label="Ver {{ produto.titulo }}">
+    {% with img=produto.imagem_principal %}
+      {% if img %}
+        <img src="{{ img.arquivo.url }}" alt="{{ img.alt }}" loading="lazy" decoding="async">
+      {% else %}
+        <span class="produto-card__sem-foto">Sem foto</span>
+      {% endif %}
+    {% endwith %}
+  </a>
+  <div class="card-body d-flex flex-column">
+    <div class="produto-card__meta">
+      {% if produto.categoria %}<span class="tag">{{ produto.categoria.nome }}</span>{% endif %}
+      {% if produto.destaque %}<span class="tag tag--destaque">Destaque</span>{% endif %}
+    </div>
+    <h3 class="produto-card__titulo">{{ produto.titulo }}</h3>
+    {% if produto.marca %}<p class="produto-card__marca">{{ produto.marca }}</p>{% endif %}
+    <p class="mt-auto mb-2">
+      <span class="status status--{{ produto.situacao_estoque|lower }}">{{ produto.situacao_publica }}</span>
+    </p>
+    <a class="btn btn-outline-dark btn-sm stretched-link" href="{{ produto.get_absolute_url }}">Ver produto</a>
+  </div>
+</article>

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero mb-4 mb-md-5">
+  <p class="eyebrow">Catálogo MUP</p>
+  <h1>Produtos apresentados com clareza.</h1>
+  <p class="lead">Explore fotografias, descrições e a disponibilidade dos itens.</p>
+  <form class="hero__busca" action="{% url 'produtos:lista' %}" method="get" role="search">
+    <input class="form-control form-control-lg" type="search" name="q" placeholder="Buscar por nome, marca ou código" aria-label="Buscar produtos">
+    <button class="btn btn-dark btn-lg" type="submit">Buscar</button>
+  </form>
+</section>
+
+{% if categorias %}
+<section class="mb-4 mb-md-5" aria-labelledby="titulo-categorias">
+  <h2 id="titulo-categorias" class="section-title">Categorias</h2>
+  <div class="chips">
+    {% for categoria in categorias %}
+      <a class="chip" href="{% url 'produtos:lista' %}?categoria={{ categoria.slug }}">{{ categoria.nome }}</a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if destaques %}
+<section class="mb-4 mb-md-5" aria-labelledby="titulo-destaques">
+  <h2 id="titulo-destaques" class="section-title">Em destaque</h2>
+  <div class="row row-cols-2 row-cols-lg-3 g-3 g-md-4">
+    {% for produto in destaques %}
+      <div class="col">{% include "partials/card_produto.html" %}</div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="mb-4" aria-labelledby="titulo-recentes">
+  <div class="d-flex justify-content-between align-items-end mb-3">
+    <h2 id="titulo-recentes" class="section-title mb-0">Recentes</h2>
+    <a href="{% url 'produtos:lista' %}" class="small">Ver todos</a>
+  </div>
+  {% if recentes %}
+  <div class="row row-cols-2 row-cols-lg-4 g-3 g-md-4">
+    {% for produto in recentes %}
+      <div class="col">{% include "partials/card_produto.html" %}</div>
+    {% endfor %}
+  </div>
+  {% else %}
+    <p class="text-muted">Nenhum produto publicado ainda.</p>
+  {% endif %}
+</section>
+{% endblock %}
