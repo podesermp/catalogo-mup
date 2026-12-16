@@ -1,8 +1,12 @@
+from decimal import Decimal
+
+from django.core.validators import MinValueValidator
 from django.db import models
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.text import slugify
 
+from .formatacao import formatar_preco
 from .validators import caminho_seguro_imagem, validar_imagem
 
 # Situações de estoque. Calculadas automaticamente; nunca preenchidas à mão.
@@ -47,6 +51,15 @@ class Produto(models.Model):
     )
     marca = models.CharField(max_length=120, blank=True)
     codigo = models.CharField("código ou referência", max_length=60, unique=True, null=True, blank=True)
+    preco = models.DecimalField(
+        "preço (R$)",
+        max_digits=10,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(Decimal("0.00"))],
+        help_text="Deixe em branco para exibir “Preço sob consulta”.",
+    )
     destaque = models.BooleanField(default=False, help_text="Aparece na seção de destaques da página inicial.")
     publicado = models.BooleanField(default=False, help_text="Somente produtos publicados aparecem no catálogo.")
     criado_em = models.DateTimeField("criado em", auto_now_add=True)
@@ -78,6 +91,10 @@ class Produto(models.Model):
 
     def get_absolute_url(self):
         return reverse("produtos:detalhe", kwargs={"slug": self.slug})
+
+    @property
+    def preco_formatado(self):
+        return formatar_preco(self.preco)
 
     @property
     def situacao_estoque(self):

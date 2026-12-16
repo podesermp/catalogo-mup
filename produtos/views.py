@@ -1,5 +1,5 @@
 from django.core.paginator import Paginator
-from django.db.models import Prefetch, Q
+from django.db.models import F, Prefetch, Q
 from django.shortcuts import get_object_or_404, render
 
 from estoque.services import ST_DISPONIVEL, ST_ESTOQUE_BAIXO, ST_INDISPONIVEL
@@ -17,6 +17,9 @@ ORDENACOES = {
     "recentes": "-criado_em",
     "antigos": "criado_em",
     "titulo": "titulo",
+    # Produtos sem preço ("sob consulta") ficam sempre no fim da lista.
+    "menor_preco": F("preco").asc(nulls_last=True),
+    "maior_preco": F("preco").desc(nulls_last=True),
 }
 
 
@@ -84,7 +87,13 @@ def lista(request):
             "categorias": Categoria.objects.filter(ativa=True),
             "categoria_atual": categoria_atual,
             "ordem": ordem,
-            "ordenacoes": [("recentes", "Mais recentes"), ("antigos", "Mais antigos"), ("titulo", "Título (A–Z)")],
+            "ordenacoes": [
+                ("recentes", "Mais recentes"),
+                ("antigos", "Mais antigos"),
+                ("titulo", "Título (A–Z)"),
+                ("menor_preco", "Menor preço"),
+                ("maior_preco", "Maior preço"),
+            ],
         },
     )
 
